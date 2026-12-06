@@ -2714,19 +2714,21 @@ static uint32_t get_free_mem (void)
     return stack_limit - (uint32_t)&_end - mallinfo().uordblks;
 }
 
-#if USB_SERIAL_CDC
+#if USB_SERIAL_CDC || defined(HAS_BOOTLOADER)
+
+// Shared with the bootloader: a RAM word that survives NVIC_SystemReset()
+// (but not a power cycle). The BL reads and clears it before jumping to the app.
+#define BOOT_MAGIC_ADDR 0x2001F000UL
+#define BOOT_MAGIC      0x424F4F54UL  // "BOOT"
 
 static status_code_t enter_dfu (sys_state_t state, char *args)
 {
-    extern uint8_t _estack; /* Symbol defined in the linker script */
-
     report_message("Entering DFU Bootloader", Message_Warning);
     hal.delay_ms(100, NULL);
 
-    uint32_t *addr = (uint32_t *)(((uint32_t)&_estack - 1) & 0xFFFFFFE0);
-
     __disable_irq();
-    *addr = 0xDEADBEEF;
+    *((volatile uint32_t *)BOOT_MAGIC_ADDR) = BOOT_MAGIC;
+    __DSB();
     __enable_irq();
     NVIC_SystemReset();
 
@@ -2816,7 +2818,11 @@ bool driver_init (void)
 #else
     hal.info = "GD32F4xx";
 #endif
-    hal.driver_version = "261120";
+#ifdef DEBUG
+    hal.driver_version = "261204D";
+#else
+    hal.driver_version = "261204R";
+#endif
     hal.driver_url = GRBL_URL "/GD32F4xx";
 #ifdef BOARD_NAME
     hal.board = BOARD_NAME;
@@ -2980,6 +2986,19 @@ bool driver_init (void)
 #else
     if(!stream_connect_instance(SERIAL_STREAM, BAUD_RATE))
         while(true); // Cannot boot if no communication channel is available!
+#endif
+
+#if defined(HAS_BOOTLOADER) && !USB_SERIAL_CDC
+    static const sys_command_t boot_command_list[] = {
+        {"DFU", enter_dfu, { .allow_blocking = On, .noargs = On }, { .str = "enter DFU bootloader" } }
+    };
+
+    static sys_commands_t boot_commands = {
+        .n_commands = sizeof(boot_command_list) / sizeof(sys_command_t),
+        .commands = boot_command_list
+    };
+
+    system_register_commands(&boot_commands);
 #endif
 
 #if EEPROM_ENABLE

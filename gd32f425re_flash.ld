@@ -1,6 +1,9 @@
 /* gd32f425re_flash.ld */
 /* Linker script for GD32F425RET6 grblHAL port.
-   Application starts at 0x0800_0000 (no bootloader). */
+   Flash map (512K part):
+     BL   : 0x08000000 - 0x0800BFFF (48K, sectors 0-2)
+     APP  : 0x0800C000 - 0x0805FFFF (336K, sectors 3-6)
+     NVS  : 0x08060000 - 0x0807FFFF (128K, sector 7) - owned by the app, never erased by the BL. */
 
 ENTRY(Reset_Handler)
 
@@ -8,12 +11,15 @@ MEMORY
 {
   /* Last 128K sector (0x08060000, sector 7) is reserved for NVS/EEPROM emulation. */
   RAM (xrw)        : ORIGIN = 0x20000000, LENGTH = 128K
-  FLASH (rx)       : ORIGIN = 0x08000000, LENGTH = 384K
+  FLASH (rx)       : ORIGIN = 0x0800C000, LENGTH = 0x54000
 }
 
 _estack = ORIGIN(RAM) + LENGTH(RAM);
 _Min_Heap_Size = 0x200;
 _Min_Stack_Size = 0x400;
+
+/* Vector table location, used by driver_init() when HAS_BOOTLOADER is defined. */
+PROVIDE(_FLASH_VectorTable = ORIGIN(FLASH));
 
 SECTIONS
 {

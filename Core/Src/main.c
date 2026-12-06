@@ -56,7 +56,7 @@ int main (void)
 {
     // With no bootloader the vector table starts at 0x0800_0000.
     __disable_irq();
-    SCB->VTOR = 0x08000000;
+    SCB->VTOR = 0x0800C000;
     __DSB();
     __enable_irq();
 

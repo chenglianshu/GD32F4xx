@@ -8,9 +8,14 @@ This project has been tested on actual hardware; limit switches, homing, spindle
 
 ## Timeline
 
-### 2026-11-20
+### 2026-12-06
 
 **Current**
+
+- Added the **GD32F4xx grblHAL bootloader** project: <https://github.com/chenglianshu/GD32F4xx-boot>
+- The bootloader supports application firmware updates via **SD card** and **serial communication**.
+
+### 2026-11-20
 
 - Removed all PlatformIO-related resources from the project architecture. The project is now built entirely with **CMake + Ninja + GCC (Arm GNU toolchain)**, with **OpenOCD** for flashing and debugging.
 - Ported **FreeRTOS** into the project.

@@ -19,7 +19,7 @@ if(NOT CMAKE_BUILD_TYPE)
 endif()
 
 # Set the project name
-set(CMAKE_PROJECT_NAME Template-GD32F4XX-V1.0)
+set(CMAKE_PROJECT_NAME GD32F4XX-V1.0)
 
 # Include toolchain file
 include("cmake/gcc-arm-none-eabi.cmake")
